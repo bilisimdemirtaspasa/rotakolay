@@ -14,7 +14,7 @@ Ziyaretçi okul bahçesindeki ya da bina girişlerindeki QR kodu telefonuyla oku
 
 ## QR kodlar
 
-Her QR kod `https://<kullanıcı>.github.io/rotakolay/#nokta-kodu` adresini taşır (örneğin `#turnike`). Sayfanın alt kısmındaki "QR noktaları" bölümüne yayın adresi yazılınca kodlar hazır olur.
+Her QR kod `https://bilisimdemirtaspasa.github.io/rotakolay/#nokta-kodu` adresini taşır (örneğin `#turnike`). QR kodlar sayfanın alt kısmındaki "QR noktaları" bölümünde hazırdır.
 
 ## Ölçek
 
