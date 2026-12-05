@@ -19,3 +19,13 @@ Her QR kod `https://bilisimdemirtaspasa.github.io/rotakolay/#nokta-kodu` adresin
 ## Ölçek
 
 Bahçe görüntüsünde 1 piksel ≈ 0,21 m (araba boyu, basketbol sahası ve Google Maps'te ölçülen A Blok uzunluğu 65 m ile doğrulandı).
+
+## Veli özellikleri ve `rehber.json`
+
+`rehber.json` dosyası kod bilmeden düzenlenebilir:
+
+- `veli`: "Sık aranan yerler" butonları. Her satıra oda numarasını yazın (örnek: `{"ad": "Müdür odası", "oda": "A-019"}`). Oda numarası boş olan buton görünmez.
+- `siniflar`: sınıf → derslik eşleşmesi (örnek: `"9-A": "A-201"`).
+- `ogretmenler`: "Öğretmenimi bul" araması için liste (örnek: `{"ad": "Ayşe Yılmaz", "brans": "Bilişim", "oda": "B-123"}`).
+
+Sayfada ayrıca "Büyük yazı" (yüksek kontrast) ve "Asansörlü rota" düğmeleri vardır. Asansörlü rota katlar arasında yalnızca kat planlarındaki asansörleri kullanır.

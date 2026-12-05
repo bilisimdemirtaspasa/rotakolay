@@ -25,6 +25,7 @@ CFG={
  'D_BLOK_ZEMIN':dict(seed=(667,427),st={'L':(53,427),'R':(1320,427)},ent={'d_giris':((687,767),(0,-1))}),
  'D_BLOK_1KAT':dict(seed=(667,427),st={'L':(53,427),'R':(1320,427)}),
 }
+EL={'A_BLOK_BODRUM': {'EL': (467, 293), 'ER': (913, 293)}, 'A_BLOK_ZEMIN': {'EL': (473, 293), 'ER': (907, 293)}, 'A_BLOK_1KAT': {'EL': (443, 225), 'ER': (937, 225)}, 'A_BLOK_2KAT': {'EL': (433, 227), 'ER': (927, 227)}, 'A_BLOK_3KAT': {'EL': (429, 227), 'ER': (929, 227)}, 'B_BLOK_BODRUM': {'EL': (633, 427), 'ER': (753, 427)}, 'B_BLOK_ZEMIN': {'EL': (633, 427), 'ER': (753, 427)}, 'B_BLOK_1KAT': {'EL': (633, 427), 'ER': (753, 427)}, 'C_BLOK_BODRUM': {'E': (320, 367)}, 'C_BLOK_ZEMIN': {'E': (320, 367)}, 'C_BLOK_1KAT': {'E': (320, 367)}, 'C_BLOK_2KAT': {'E': (320, 367)}, 'D_BLOK_BODRUM': {'EL': (607, 427), 'ER': (760, 427)}, 'D_BLOK_ZEMIN': {'EL': (607, 427), 'ER': (760, 427)}, 'D_BLOK_1KAT': {'EL': (607, 427), 'ER': (760, 427)}}
 TYPE={'DERSLİK':'Derslik','ATÖLYE':'Atölye','ÖĞRETMEN ODASI':'Öğretmen odası','DEPO':'Depo','SİSTEM ODASI':'Sistem odası','TUVALET':'Tuvalet','ASANSÖR':'Asansör','MESCİD':'Mescit','DİĞER BİRİM':'Diğer birim','DİĞER ODALAR':'Diğer birim','KONFERANS SALONU':'Konferans salonu','YEMEKHANE':'Yemekhane','MUTFAK':'Mutfak','ISI TEHSİN MERKEZİ':'Isı merkezi'}
 def rle(bits):
     out=[];cur=0;n=0
@@ -101,12 +102,12 @@ for f in sorted(glob.glob('/mnt/user-data/uploads/*BLOK*.pdf')):
     sxm,sym=DIM[blk][0]/bw,DIM[blk][1]/bh
     data[key]={'b':blk,'lv':lv,'name':f'{blk} Blok · {lname}'+(' (Yemekhane)' if key=='C_BLOK_BODRUM' else ''),'img':f'plans/{key}.png','sx':round(sxm,4),'sy':round(sym,4),
       'W':W,'H':H,'rle':rle(c.ravel().astype(int).tolist()),
-      'st':{k:[v[0],v[1]-Y0] for k,v in cfg['st'].items()},
+      'st':{k:[v[0],v[1]-Y0] for k,v in list(cfg['st'].items())+list(EL[key].items())},
       'ent':{k:[v[0][0],v[0][1]-Y0,v[1][0],v[1][1]] for k,v in cfg.get('ent',{}).items()},
       'rooms':[[r[0],r[1],r[2],r[3]-Y0] for r in rooms]}
     print('  ',len(rooms),Counter(r[1] for r in rooms),'sx',data[key]['sx'],'sy',data[key]['sy'],'walk cells',int(c.sum()))
     # check stairs/entrances on walkable
-    for k,v in list(cfg['st'].items())+[(k,v[0]) for k,v in cfg.get('ent',{}).items()]:
+    for k,v in list(cfg['st'].items())+list(EL[key].items())+[(k,v[0]) for k,v in cfg.get('ent',{}).items()]:
         gx,gy=v[0]//CELL,(v[1]-Y0)//CELL
         ys,xs_=np.nonzero(c); d=np.hypot(xs_-gx,ys-gy).min()*CELL
         if d>30: print('   !! far from corridor',k,round(d))

@@ -55,6 +55,18 @@ details{border-top:2px solid var(--line);padding-top:14px;margin-top:8px}summary
 pre{overflow-x:auto;background:var(--panel);padding:12px;border-radius:10px;font-size:13px}code{overflow-wrap:anywhere}
 #rt{transition:stroke-dashoffset 1.2s ease}
 @media(prefers-reduced-motion:reduce){#rt{transition:none}}
+.veli{margin:0 0 18px}.veli h2{font-size:20px;margin-bottom:8px}
+.vbtn{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.vbtn button{min-height:64px;font-size:18px;text-align:left;border-width:3px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 16px}
+.opts button{min-height:44px;font-size:15px}
+.hits{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+html.big body{font-size:20px}html.big ol li{font-size:22px;line-height:1.4;font-weight:700}
+html.big ol li::before{width:40px;height:40px}html.big ol li{grid-template-columns:44px 1fr}
+html.big{--mut:light-dark(#222,#ddd);--line:light-dark(#555,#aaa);--red2:light-dark(#ffe14d,#5a4a00)}
+html.big ol li.on{color:light-dark(#000,#fff);outline:3px solid var(--ink)}
+html.big select,html.big input[type=text]{font-size:20px;min-height:56px;border-color:var(--ink)}
+html.big .sum b{font-size:34px}html.big label{font-size:18px}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.map svg{max-height:none}}
 </style>
 </head>
@@ -65,11 +77,13 @@ pre{overflow-x:auto;background:var(--panel);padding:12px;border-radius:10px;font
 </header>
 
 <main class="band">
+<div id="veli" class="veli" hidden><h2>Sık aranan yerler</h2><div id="vbtn" class="vbtn"></div></div>
 <div class="pick">
 <div><label for="from">Neredesin? (QR noktası)</label><select id="from"></select></div>
 <div><label for="to">Nereye gitmek istiyorsun?</label><select id="to"><option value="">Yükleniyor…</option></select></div>
-<div><label for="q">Ya da oda numarasını yaz</label><input id="q" type="text" list="codes" placeholder="Örnek: A-201" autocomplete="off"><datalist id="codes"></datalist></div>
+<div><label for="q">Oda, sınıf ya da öğretmen ara</label><input id="q" type="text" list="codes" placeholder="Örnek: A-201, 9-A, öğretmen adı" autocomplete="off"><datalist id="codes"></datalist><div id="hits" class="hits"></div></div>
 </div>
+<div class="opts"><button id="big" aria-pressed="false">Büyük yazı</button><button id="acc" aria-pressed="false">Asansörlü rota</button></div>
 <div class="main">
 <div class="map">
 <div id="tabs" class="tabs"></div>
@@ -86,6 +100,7 @@ pre{overflow-x:auto;background:var(--panel);padding:12px;border-radius:10px;font
 <button id="net" aria-pressed="false">Yol ağını göster</button>
 </div>
 <p id="vnote" class="note"></p>
+<p class="note">Asansörlü rota katlar arasında yalnızca asansör kullanır. Bina girişlerindeki basamak ve rampa bilgisi henüz eklenmedi.</p>
 <p class="note">Bina içi yollar okulun acil durum tahliye planlarından otomatik çıkarıldı. Mesafeler uydu görüntüsündeki araba boyu ve basketbol sahasından ölçeklendi (1 piksel ≈ 0,21 m); yaklaşıktır.</p>
 </div>
 </div>
@@ -111,6 +126,7 @@ pre{overflow-x:auto;background:var(--panel);padding:12px;border-radius:10px;font
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
+let access=false; // asansörlü rota seçeneği
 const M=0.21, STAIR=12; // bahçe: 1 piksel ≈ 0,21 m (araba boyu ve basketbol sahasından ölçüldü); bir kat merdiven ≈ 12 m yürüyüş
 // ---------- BAHÇE GRAFI ----------
 const NODES=[
@@ -128,7 +144,7 @@ const EDGES=[["turnike","onbahce"],["onbahce","a_giris"],["onbahce","yol_g"],["y
  ["cono","sahalar"],["cono","cd"],["cd","y_giris"],["cd","dkuzey"],["carka","dkuzey"],["dkuzey","dkn"],["dkn","arka"],["arka","dog_k"],
  ["dog_k","dyolu"],["dyolu","dog_g"],["dog_g","turnike"],["sahalar","saha_d"],["saha_d","d_giris"],["saha_d","dyolu"]];
 const CAMPUS_DEST=[["sahalar","Futbol-Basketbol Sahaları"],["arka","Arka Bahçe Girişi"],["turnike","Turnikeler (çıkış)"],["a_giris","A Blok girişi"],["b_giris","B Blok girişi"],["c_giris","C Blok girişi"],["d_giris","D Blok girişi"],["y_giris","Yemekhane girişi"]];
-const QR=[["turnike","Turnikeler"],["arka","Arka Bahçe Girişi"],["onbahce","Ön Bahçe"],["sahalar","Sahalar"],["cono","C Blok Önü"],["dyolu","D Blok Yolu"],
+const QR=[["turnike","Ana giriş (Turnikeler)"],["arka","Arka Bahçe Girişi"],["onbahce","Ön Bahçe"],["sahalar","Sahalar"],["cono","C Blok Önü"],["dyolu","D Blok Yolu"],
  ["a_giris","A Blok girişi"],["b_giris","B Blok girişi"],["c_giris","C Blok girişi"],["d_giris","D Blok girişi"]];
 const N={};for(const [id,x,y,name,t] of NODES)N[id]={id,x,y,name,t,adj:[]};
 for(const [a,b] of EDGES){const w=Math.hypot(N[a].x-N[b].x,N[a].y-N[b].y)*M;N[a].adj.push({to:b,w});N[b].adj.push({to:a,w})}
@@ -231,7 +247,7 @@ function route(s,t){
   for(const lv in blk){const E=blk[lv];for(const e in E.entc){
     const dc=C.d[e];if(dc===Infinity)continue;const ec=E.entc[e];
     if(E===F){const L=gridPath(F,ec,door);if(!L)continue;const tot=dc+plen(L,F);if(!best||tot<best.tot)best={tot,e,E,parts:[[F,L]]};continue}
-    for(const s in E.stc){
+    for(const s in E.stc){if(access!==s.startsWith("E"))continue;
       const lo=Math.min(E.lv,F.lv),hi=Math.max(E.lv,F.lv);let ok=true;for(let l=lo;l<=hi;l++)if(!blk[l]||!(s in blk[l].stc))ok=false;if(!ok)continue;
       const L1=gridPath(E,ec,E.stc[s]),L2=gridPath(F,F.stc[s],door);if(!L1||!L2)continue;
       const tot=dc+plen(L1,E)+(hi-lo)*STAIR+plen(L2,F);
@@ -243,7 +259,7 @@ function route(s,t){
   st.push({t:N[best.e].name.replace(" girişi","")+" kapısından içeri gir"+(best.E.lv?" ("+LVN[best.E.lv].replace(/a$/,"")+").":"."),map:best.E.key,pts:[[en[0],en[1]]]});
   let h=[en[2],en[3]];const label=R[0]+(R[1]?" ("+R[1]+")":"");
   best.parts.forEach(([f,L],i)=>{const pts=i===0?[[en[0],en[1]]].concat(L):L;legs.push({map:f.key,pts});
-    if(i===1){const up=F.lv>best.E.lv;st.push({t:"Merdivenle "+LVN[F.lv]+" "+(up?"çık.":"in."),map:f.key,pts:[L[0]]});h=null}
+    if(i===1){const up=F.lv>best.E.lv;st.push({t:(best.s.startsWith("E")?"Asansörle ":"Merdivenle ")+LVN[F.lv]+" "+(up?"çık.":"in.")+" Şu an: "+F.name+".",map:f.key,pts:[L[0]]});h=null}
     h=indoorSteps(pts,f,h,st,i===best.parts.length-1?{x:R[2],y:R[3],label}:null)});
   return{st,legs,dist:best.tot,end:{map:F.key,x:R[2],y:R[3],label}};
 }
@@ -291,7 +307,7 @@ function drawMap(map){
 function render(){
   const s=from.value,t=to.value;
   if(!t||t===s){cur={r:null,i:0};$("sum").innerHTML="";$("steps").innerHTML=`<li class="empty">${t===s?"Zaten buradasın. Başka bir hedef seç.":"Yukarıdan gitmek istediğin yeri seç ya da oda numarasını yaz. Rota burada adım adım görünecek."}</li>`;drawMap("campus");return}
-  const r=route(s,t);if(!r){$("steps").innerHTML=`<li class="empty">Bu hedefe rota bulunamadı.</li>`;return}
+  const r=route(s,t);if(!r){$("sum").innerHTML="";$("steps").innerHTML=`<li class="empty">${access?"Bu hedefe asansörlü rota bulunamadı.":"Bu hedefe rota bulunamadı."}</li>`;drawMap("campus");return}
   cur={r,i:0};
   const min=Math.max(1,Math.round(r.dist/1.1/60));
   $("sum").innerHTML=`<div><b>${Math.round(r.dist)} m</b><span>yaklaşık yürüme</span></div><div><b>${min} dk</b><span>tahmini süre</span></div><div><b>${r.st.length}</b><span>adım</span></div>`;
@@ -309,9 +325,23 @@ function speak(t){try{const ss=window.speechSynthesis;ss.cancel();const u=new Sp
   catch(e){$("vnote").textContent="Bu tarayıcı sesli okumayı desteklemiyor. Telefonda Chrome ya da Safari ile deneyin."}}
 
 from.addEventListener("change",render);to.addEventListener("change",()=>{$("q").value="";render()});
-$("q").addEventListener("change",()=>{const v=$("q").value.trim().toLocaleUpperCase("tr").split(" ")[0];if(!P)return;
-  for(const k in P){const i=P[k].rooms.findIndex(r=>r[0].toLocaleUpperCase("tr")===v);if(i>=0){to.value=`R:${k}:${i}`;render();return}}
-  $("steps").innerHTML=`<li class="empty">"${esc(v)}" numaralı oda bulunamadı.</li>`});
+// ---------- ARAMA: oda, sınıf, öğretmen ----------
+const up=x=>String(x||"").trim().toLocaleUpperCase("tr");
+let IDX=[];
+function findRoom(code){const v=up(code);if(!v||!P)return null;for(const k in P){const i=P[k].rooms.findIndex(r=>up(r[0])===v);if(i>=0)return`R:${k}:${i}`}
+  if(CAMPUS_DEST.some(d=>d[0]===code))return code;return null}
+function go(t){to.value=t;$("hits").innerHTML="";render();$("steps").scrollIntoView({behavior:"smooth",block:"nearest"})}
+$("q").addEventListener("change",()=>{const v=up($("q").value);if(!P||!v)return;$("hits").innerHTML="";
+  const ex=IDX.filter(x=>up(x.key)===v);const hits=ex.length?ex:IDX.filter(x=>up(x.key).includes(v)&&x.kind!=="oda");
+  if(hits.length===1){go(hits[0].t);return}
+  if(hits.length>1){$("hits").innerHTML=hits.slice(0,12).map((h,i)=>`<button data-t="${h.t}">${esc(h.label)}</button>`).join("");return}
+  $("steps").innerHTML=`<li class="empty">"${esc($("q").value)}" bulunamadı. Oda numarası (A-201), sınıf (9-A) ya da öğretmen adı yazabilirsin.</li>`});
+$("hits").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b)go(b.dataset.t)});
+$("vbtn").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b){$("q").value="";go(b.dataset.t)}});
+function setBig(on){document.documentElement.classList.toggle("big",on);$("big").setAttribute("aria-pressed",on);try{localStorage.setItem("rk-big",on?"1":"")}catch(e){}}
+$("big").addEventListener("click",()=>setBig(!document.documentElement.classList.contains("big")));
+try{if(localStorage.getItem("rk-big"))setBig(true)}catch(e){}
+$("acc").addEventListener("click",()=>{access=!access;$("acc").setAttribute("aria-pressed",access);$("acc").textContent=access?"Asansörlü rota açık":"Asansörlü rota";render()});
 $("next").addEventListener("click",()=>step(cur.i+1));$("prev").addEventListener("click",()=>step(cur.i-1));
 $("steps").addEventListener("click",e=>{const li=e.target.closest("li[data-i]");if(li)step(+li.dataset.i)});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(b)drawMap(b.dataset.m)});
@@ -330,13 +360,18 @@ $("qrs").addEventListener("click",async e=>{const b=e.target.closest("button[dat
   try{await navigator.clipboard.writeText(b.dataset.u);b.textContent="Kopyalandı"}catch(err){b.textContent="Kopyalanamadı"}});
 
 drawMap("campus");drawQR();
-fetch("plans.json").then(r=>r.json()).then(j=>{P=j;
+Promise.all([fetch("plans.json").then(r=>r.json()),fetch("rehber.json").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,RB])=>{P=j;
   const order=Object.keys(P).sort((a,b)=>P[a].b.localeCompare(P[b].b)||P[a].lv-P[b].lv);
   for(const k of order)prepFloor(k,P[k]);
   to.innerHTML='<option value="">Hedef seç…</option><optgroup label="Bahçe ve bina girişleri">'+CAMPUS_DEST.map(([id,n])=>`<option value="${id}">${n}</option>`).join("")+"</optgroup>"+
     order.map(k=>`<optgroup label="${esc(P[k].name)}">`+P[k].rooms.map((r,i)=>[r,i]).sort((a,b)=>a[0][0].localeCompare(b[0][0],"tr",{numeric:true}))
       .map(([r,i])=>`<option value="R:${k}:${i}">${esc(r[0])}${r[1]?" · "+esc(r[1]):""}</option>`).join("")+"</optgroup>").join("");
-  $("codes").innerHTML=order.flatMap(k=>P[k].rooms.map(r=>`<option value="${esc(r[0])}">${esc(P[k].name)}${r[1]?" · "+esc(r[1]):""}</option>`)).join("");
+  IDX=order.flatMap(k=>P[k].rooms.map((r,i)=>({kind:"oda",key:r[0],label:r[0]+" · "+P[k].name,t:`R:${k}:${i}`})));
+  for(const [sinif,oda] of Object.entries(RB.siniflar||{})){const t=findRoom(oda);if(t)IDX.push({kind:"sinif",key:sinif,label:sinif+" sınıfı · "+oda,t})}
+  for(const o of RB.ogretmenler||[]){const t=findRoom(o.oda);if(t&&o.ad)IDX.push({kind:"ogretmen",key:o.ad,label:o.ad+(o.brans?" ("+o.brans+")":"")+" · "+o.oda,t})}
+  const vb=(RB.veli||[]).map(v=>[v.ad,findRoom(v.oda),v.oda]).filter(v=>v[1]);
+  if(vb.length){$("vbtn").innerHTML=vb.map(([ad,t,oda])=>`<button data-t="${t}">${esc(ad)}<br><small>${esc(oda)}</small></button>`).join("");$("veli").hidden=false}
+  $("codes").innerHTML=IDX.map(x=>`<option value="${esc(x.key)}">${esc(x.label)}</option>`).join("");
   window.__ready=true;fromHash();render();
 }).catch(()=>{to.innerHTML='<option value="">Kat planları yüklenemedi</option>'});
 }

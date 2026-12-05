@@ -1,0 +1,14 @@
+{
+  "veli": [
+    {"ad": "Müdür odası", "oda": ""},
+    {"ad": "Müdür yardımcıları", "oda": ""},
+    {"ad": "Rehberlik servisi", "oda": ""},
+    {"ad": "Sekreterlik", "oda": ""},
+    {"ad": "Öğretmenler odası", "oda": ""},
+    {"ad": "Yemekhane", "oda": "Yemekhane"}
+  ],
+  "siniflar": {
+  },
+  "ogretmenler": [
+  ]
+}
