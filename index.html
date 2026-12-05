@@ -83,7 +83,7 @@ html.big .sum b{font-size:34px}html.big label{font-size:18px}
 <div><label for="to">Nereye gitmek istiyorsun?</label><select id="to"><option value="">Yükleniyor…</option></select></div>
 <div><label for="q">Oda, sınıf ya da öğretmen ara</label><input id="q" type="text" list="codes" placeholder="Örnek: A-201, 9-A, öğretmen adı" autocomplete="off"><datalist id="codes"></datalist><div id="hits" class="hits"></div></div>
 </div>
-<div class="opts"><button id="big" aria-pressed="false">Büyük yazı</button><button id="acc" aria-pressed="false">Asansörlü rota</button></div>
+<div class="opts"><button id="big" aria-pressed="false">Büyük yazı</button></div>
 <div class="main">
 <div class="map">
 <div id="tabs" class="tabs"></div>
@@ -100,7 +100,6 @@ html.big .sum b{font-size:34px}html.big label{font-size:18px}
 <button id="net" aria-pressed="false">Yol ağını göster</button>
 </div>
 <p id="vnote" class="note"></p>
-<p class="note">Asansörlü rota katlar arasında yalnızca asansör kullanır. Bina girişlerindeki basamak ve rampa bilgisi henüz eklenmedi.</p>
 <p class="note">Bina içi yollar okulun acil durum tahliye planlarından otomatik çıkarıldı. Mesafeler uydu görüntüsündeki araba boyu ve basketbol sahasından ölçeklendi (1 piksel ≈ 0,21 m); yaklaşıktır.</p>
 </div>
 </div>
@@ -341,7 +340,6 @@ $("vbtn").addEventListener("click",e=>{const b=e.target.closest("button[data-t]"
 function setBig(on){document.documentElement.classList.toggle("big",on);$("big").setAttribute("aria-pressed",on);try{localStorage.setItem("rk-big",on?"1":"")}catch(e){}}
 $("big").addEventListener("click",()=>setBig(!document.documentElement.classList.contains("big")));
 try{if(localStorage.getItem("rk-big"))setBig(true)}catch(e){}
-$("acc").addEventListener("click",()=>{access=!access;$("acc").setAttribute("aria-pressed",access);$("acc").textContent=access?"Asansörlü rota açık":"Asansörlü rota";render()});
 $("next").addEventListener("click",()=>step(cur.i+1));$("prev").addEventListener("click",()=>step(cur.i-1));
 $("steps").addEventListener("click",e=>{const li=e.target.closest("li[data-i]");if(li)step(+li.dataset.i)});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(b)drawMap(b.dataset.m)});

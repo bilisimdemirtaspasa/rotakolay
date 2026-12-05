@@ -28,4 +28,4 @@ Bahçe görüntüsünde 1 piksel ≈ 0,21 m (araba boyu, basketbol sahası ve Go
 - `siniflar`: sınıf → derslik eşleşmesi (örnek: `"9-A": "A-201"`).
 - `ogretmenler`: "Öğretmenimi bul" araması için liste (örnek: `{"ad": "Ayşe Yılmaz", "brans": "Bilişim", "oda": "B-123"}`).
 
-Sayfada ayrıca "Büyük yazı" (yüksek kontrast) ve "Asansörlü rota" düğmeleri vardır. Asansörlü rota katlar arasında yalnızca kat planlarındaki asansörleri kullanır.
+Sayfada ayrıca "Büyük yazı" (yüksek kontrast) düğmesi vardır. Rotalar katlar arasında merdiven kullanır.
