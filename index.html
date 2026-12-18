@@ -294,7 +294,9 @@ const destName=id=>(CAMPUS_DEST.find(d=>d[0]===id)||[0,N[id].name])[1];
 // ---------- ARAYÜZ ----------
 const $=id=>document.getElementById(id),svg=$("svg"),from=$("from"),to=$("to");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-from.innerHTML='<optgroup label="Bahçedeki QR noktaları">'+QR.map(([id,n])=>`<option value="${id}">${n}</option>`).join("")+"</optgroup>";
+// listelerde gösterilmeyen noktalar (QR kodu okutulunca yine çalışır)
+const HIDE=new Set(["arka","onbahce","cono","a_giris","b_giris","c_giris","d_giris","y_giris"]);
+from.innerHTML='<optgroup label="Bahçedeki QR noktaları">'+QR.filter(q=>!HIDE.has(q[0])).map(([id,n])=>`<option value="${id}">${n}</option>`).join("")+"</optgroup>";
 let cur={r:null,i:0,map:"campus"},voice=false,showNet=false;
 const mapName=k=>k==="campus"?"Okul bahçesi":P[k].name;
 
@@ -372,7 +374,7 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-m]"
 $("voice").addEventListener("click",()=>{voice=!voice;$("voice").setAttribute("aria-pressed",voice);
   $("voice").textContent=voice?"Sesli yönlendirme açık":"Sesli yönlendirme";if(voice&&cur.r)speak(cur.r.st[cur.i].t);else try{speechSynthesis.cancel()}catch(e){}});
 $("net").addEventListener("click",()=>{showNet=!showNet;$("net").setAttribute("aria-pressed",showNet);drawMap(cur.map||"campus")});
-function fromHash(){const h=location.hash.slice(1);if(QR.some(q=>q[0]===h)){from.value=h;render()}}
+function fromHash(){const h=location.hash.slice(1),q=QR.find(q=>q[0]===h);if(q){if(![...from.options].some(o=>o.value===h))from.insertAdjacentHTML("afterbegin",`<option value="${h}">${q[1]}</option>`);from.value=h;render()}}
 window.addEventListener("hashchange",fromHash);
 
 function drawQR(){const base=$("base").value.trim().split("#")[0];
@@ -395,7 +397,7 @@ Promise.all([fetch("plans.json").then(r=>r.json()),fetch("rehber.json").then(r=>
   const YL=order.flatMap(k=>P[k].rooms.map((r,i)=>[r,i,k]).filter(([r])=>YER[up(r[0])]||r[0]==="Yemekhane")).sort((a,b)=>(a[0][1]||a[0][0]).localeCompare(b[0][1]||b[0][0],"tr",{numeric:true}));
   const yOpt=YL.map(([r,i,k])=>`<option value="R:${k}:${i}">${esc(r[1]||r[0])}${r[1]?" · "+esc(r[0]):""}</option>`).join("");
   from.innerHTML+='<optgroup label="Okul birimleri">'+yOpt+"</optgroup>";
-  to.innerHTML='<option value="">Hedef seç…</option><optgroup label="Okul birimleri">'+yOpt+'</optgroup><optgroup label="Bahçe ve bina girişleri">'+CAMPUS_DEST.map(([id,n])=>`<option value="${id}">${n}</option>`).join("")+"</optgroup>"+
+  to.innerHTML='<option value="">Hedef seç…</option><optgroup label="Okul birimleri">'+yOpt+'</optgroup><optgroup label="Bahçe">'+CAMPUS_DEST.filter(d=>!HIDE.has(d[0])).map(([id,n])=>`<option value="${id}">${n}</option>`).join("")+"</optgroup>"+
     order.map(k=>`<optgroup label="${esc(P[k].name)}">`+P[k].rooms.map((r,i)=>[r,i]).sort((a,b)=>a[0][0].localeCompare(b[0][0],"tr",{numeric:true}))
       .map(([r,i])=>`<option value="R:${k}:${i}">${esc(r[0])}${r[1]?" · "+esc(r[1]):""}</option>`).join("")+"</optgroup>").join("");
   IDX=order.flatMap(k=>P[k].rooms.map((r,i)=>({kind:"oda",key:r[0],label:r[0]+" · "+P[k].name,t:`R:${k}:${i}`})));
