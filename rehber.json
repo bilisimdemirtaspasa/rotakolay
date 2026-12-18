@@ -1,14 +1,87 @@
 {
   "veli": [
-    {"ad": "Müdür odası", "oda": ""},
-    {"ad": "Müdür yardımcıları", "oda": ""},
-    {"ad": "Rehberlik servisi", "oda": ""},
-    {"ad": "Sekreterlik", "oda": ""},
-    {"ad": "Öğretmenler odası", "oda": ""},
-    {"ad": "Yemekhane", "oda": "Yemekhane"}
+    {
+      "ad": "Müdür",
+      "oda": "A-229"
+    },
+    {
+      "ad": "Müdür başyardımcısı",
+      "oda": "A-032"
+    },
+    {
+      "ad": "9. sınıf müdür yardımcısı",
+      "oda": "A-201"
+    },
+    {
+      "ad": "10. sınıf müdür yardımcısı",
+      "oda": "A-101"
+    },
+    {
+      "ad": "11. sınıf müdür yardımcısı",
+      "oda": "A-102"
+    },
+    {
+      "ad": "Teknik müdür yardımcısı",
+      "oda": "A-301"
+    },
+    {
+      "ad": "Rehberlik servisi",
+      "oda": "A-131"
+    },
+    {
+      "ad": "Öğretmenler odası",
+      "oda": "A-104"
+    },
+    {
+      "ad": "Memur",
+      "oda": "A-216"
+    },
+    {
+      "ad": "Kütüphane",
+      "oda": "A-008"
+    },
+    {
+      "ad": "Kantin",
+      "oda": "A-007"
+    },
+    {
+      "ad": "Yemekhane",
+      "oda": "Yemekhane"
+    }
   ],
-  "siniflar": {
-  },
-  "ogretmenler": [
-  ]
+  "siniflar": {},
+  "ogretmenler": [],
+  "yerler": {
+    "D-207": "Bilişim Teknolojileri alan şefi",
+    "D-217": "Bilişim öğretmenler odası",
+    "D-106": "Makine alan şefi",
+    "D-121": "Makine öğretmenler odası",
+    "B-118": "Matbaa öğretmenler odası",
+    "B-108": "Matbaa alan şefi",
+    "B-017": "Mobilya öğretmenler odası",
+    "B-203": "Tesisat alan şefi",
+    "B-215": "Tesisat öğretmenler odası",
+    "C-215": "Elektrik-Elektronik öğretmenler odası",
+    "A-301": "Teknik müdür yardımcısı",
+    "A-328": "Toplantı odası",
+    "A-316": "Kültür sanat atölyesi",
+    "A-317": "Bilim atölyesi",
+    "A-229": "Müdür",
+    "A-201": "9. sınıf müdür yardımcısı",
+    "A-202": "9. sınıf müdür yardımcısı",
+    "A-216": "Memur",
+    "A-104": "Öğretmenler odası",
+    "A-102": "11. sınıf müdür yardımcısı",
+    "A-101": "10. sınıf müdür yardımcısı",
+    "A-131": "Rehberlik servisi",
+    "A-033": "Koordinatör müdür yardımcısı",
+    "A-032": "Müdür başyardımcısı",
+    "A-019": "Disiplin kurulu",
+    "A-018": "Rehber öğretmen",
+    "A-017": "Nöbet odası",
+    "A-008": "Kütüphane",
+    "A-007": "Kantin",
+    "A-009": "Teknisyen odası",
+    "B-015": "Toplantı odası"
+  }
 }

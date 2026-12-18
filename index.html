@@ -141,7 +141,7 @@ const NODES=[
 const EDGES=[["turnike","onbahce"],["onbahce","a_giris"],["onbahce","yol_g"],["yol_g","akuzey"],["akuzey","bkb"],["akuzey","akn"],
  ["akn","sahalar"],["akn","b_giris"],["b_giris","sahalar"],["bkb","bati"],["bati","bkd"],["bkd","kb"],["kb","cono"],["kb","carka"],["cono","c_giris"],
  ["cono","sahalar"],["cono","cd"],["cd","y_giris"],["cd","dkuzey"],["carka","dkuzey"],["dkuzey","dkn"],["dkn","arka"],["arka","dog_k"],
- ["dog_k","dyolu"],["dyolu","dog_g"],["dog_g","turnike"],["sahalar","saha_d"],["saha_d","d_giris"],["saha_d","dyolu"]];
+ ["dog_k","dyolu"],["dyolu","dog_g"],["dog_g","turnike"],["sahalar","saha_d"],["saha_d","d_giris"]];
 const CAMPUS_DEST=[["sahalar","Futbol-Basketbol Sahaları"],["arka","Arka Bahçe Girişi"],["turnike","Turnikeler (çıkış)"],["a_giris","A Blok girişi"],["b_giris","B Blok girişi"],["c_giris","C Blok girişi"],["d_giris","D Blok girişi"],["y_giris","Yemekhane girişi"]];
 const QR=[["turnike","Ana giriş (Turnikeler)"],["arka","Arka Bahçe Girişi"],["onbahce","Ön Bahçe"],["sahalar","Sahalar"],["cono","C Blok Önü"],["dyolu","D Blok Yolu"],
  ["a_giris","A Blok girişi"],["b_giris","B Blok girişi"],["c_giris","C Blok girişi"],["d_giris","D Blok girişi"]];
@@ -361,10 +361,14 @@ drawMap("campus");drawQR();
 Promise.all([fetch("plans.json").then(r=>r.json()),fetch("rehber.json").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,RB])=>{P=j;
   const order=Object.keys(P).sort((a,b)=>P[a].b.localeCompare(P[b].b)||P[a].lv-P[b].lv);
   for(const k of order)prepFloor(k,P[k]);
+  // okulun verdiği oda adları (rehber.json → yerler) renk tahmininin yerine geçer
+  const YER={};for(const [c,ad] of Object.entries(RB.yerler||{}))YER[up(c)]=ad;
+  for(const k of order)for(const r of P[k].rooms)if(YER[up(r[0])])r[1]=YER[up(r[0])];
   to.innerHTML='<option value="">Hedef seç…</option><optgroup label="Bahçe ve bina girişleri">'+CAMPUS_DEST.map(([id,n])=>`<option value="${id}">${n}</option>`).join("")+"</optgroup>"+
     order.map(k=>`<optgroup label="${esc(P[k].name)}">`+P[k].rooms.map((r,i)=>[r,i]).sort((a,b)=>a[0][0].localeCompare(b[0][0],"tr",{numeric:true}))
       .map(([r,i])=>`<option value="R:${k}:${i}">${esc(r[0])}${r[1]?" · "+esc(r[1]):""}</option>`).join("")+"</optgroup>").join("");
   IDX=order.flatMap(k=>P[k].rooms.map((r,i)=>({kind:"oda",key:r[0],label:r[0]+" · "+P[k].name,t:`R:${k}:${i}`})));
+  for(const k of order)P[k].rooms.forEach((r,i)=>{if(YER[up(r[0])])IDX.push({kind:"yer",key:r[1],label:r[1]+" · "+r[0]+" · "+P[k].name,t:`R:${k}:${i}`})});
   for(const [sinif,oda] of Object.entries(RB.siniflar||{})){const t=findRoom(oda);if(t)IDX.push({kind:"sinif",key:sinif,label:sinif+" sınıfı · "+oda,t})}
   for(const o of RB.ogretmenler||[]){const t=findRoom(o.oda);if(t&&o.ad)IDX.push({kind:"ogretmen",key:o.ad,label:o.ad+(o.brans?" ("+o.brans+")":"")+" · "+o.oda,t})}
   const vb=(RB.veli||[]).map(v=>[v.ad,findRoom(v.oda),v.oda]).filter(v=>v[1]);
