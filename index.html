@@ -295,7 +295,7 @@ const destName=id=>(CAMPUS_DEST.find(d=>d[0]===id)||[0,N[id].name])[1];
 const $=id=>document.getElementById(id),svg=$("svg"),from=$("from"),to=$("to");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // listelerde gösterilmeyen noktalar (QR kodu okutulunca yine çalışır)
-const HIDE=new Set(["arka","onbahce","cono","a_giris","b_giris","c_giris","d_giris","y_giris"]);
+const HIDE=new Set(["dyolu","arka","onbahce","cono","a_giris","b_giris","c_giris","d_giris","y_giris"]);
 from.innerHTML='<optgroup label="Bahçedeki QR noktaları">'+QR.filter(q=>!HIDE.has(q[0])).map(([id,n])=>`<option value="${id}">${n}</option>`).join("")+"</optgroup>";
 let cur={r:null,i:0,map:"campus"},voice=false,showNet=false;
 const mapName=k=>k==="campus"?"Okul bahçesi":P[k].name;
