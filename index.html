@@ -79,7 +79,7 @@ html.big .sum b{font-size:34px}html.big label{font-size:18px}
 <main class="band">
 <div id="veli" class="veli" hidden><h2>Sık aranan yerler</h2><div id="vbtn" class="vbtn"></div></div>
 <div class="pick">
-<div><label for="from">Neredesin? (QR noktası)</label><select id="from"></select></div>
+<div><label for="from">Neredesin?</label><select id="from"></select></div>
 <div><label for="to">Nereye gitmek istiyorsun?</label><select id="to"><option value="">Yükleniyor…</option></select></div>
 <div><label for="q">Oda, sınıf ya da öğretmen ara</label><input id="q" type="text" list="codes" placeholder="Örnek: A-201, 9-A, öğretmen adı" autocomplete="off"><datalist id="codes"></datalist><div id="hits" class="hits"></div></div>
 </div>
@@ -236,11 +236,11 @@ function indoorSteps(pts,f,h,st,last){const s=rdp(pts,16),m=x=>Math.max(1,Math.r
   return h}
 
 // ---------- ROTA ----------
-function route(s,t){
+function routeFrom(s,t){
   const C=campusDij(s);
   if(!t.startsWith("R:")){const p=C.path(t);const st=[{t:"Şu an "+qrName(s)+" noktasındasın.",map:"campus",pts:[[N[s].x,N[s].y]]}];
     campusSteps(p,st,"campus");st.push({t:"Hedefe ulaştın: "+destName(t)+".",map:"campus",pts:[[N[t].x,N[t].y]]});
-    return{st,legs:[{map:"campus",pts:p.map(id=>[N[id].x,N[id].y])}],dist:C.d[t],end:{map:"campus",x:N[t].x,y:N[t].y,label:destName(t)}}}
+    return{st,legs:[{map:"campus",pts:p.map(id=>[N[id].x,N[id].y])}],dist:C.d[t],start:{map:"campus",x:N[s].x,y:N[s].y},end:{map:"campus",x:N[t].x,y:N[t].y,label:destName(t)}}}
   const [,key,ri]=t.split(":"),F=P[key],R=F.rooms[+ri],door=R[4],blk=FL[F.b];
   let best=null;
   for(const lv in blk){const E=blk[lv];for(const e in E.entc){
@@ -260,15 +260,41 @@ function route(s,t){
   best.parts.forEach(([f,L],i)=>{const pts=i===0?[[en[0],en[1]]].concat(L):L;legs.push({map:f.key,pts});
     if(i===1){const up=F.lv>best.E.lv;st.push({t:(best.s.startsWith("E")?"Asansörle ":"Merdivenle ")+LVN[F.lv]+" "+(up?"çık.":"in.")+" Şu an: "+F.name+".",map:f.key,pts:[L[0]]});h=null}
     h=indoorSteps(pts,f,h,st,i===best.parts.length-1?{x:R[2],y:R[3],label}:null)});
-  return{st,legs,dist:best.tot,end:{map:F.key,x:R[2],y:R[3],label}};
+  return{st,legs,dist:best.tot,start:{map:"campus",x:N[s].x,y:N[s].y},end:{map:F.key,x:R[2],y:R[3],label}};
 }
+// Aynı blok içinde iki nokta arası (gerekirse merdivenle)
+function inBlock(Fa,ca,Fb,cb){const blk=FL[Fa.b];
+  if(Fa===Fb){const L=gridPath(Fa,ca,cb);return L?{tot:plen(L,Fa),parts:[[Fa,L]]}:null}
+  let best=null;const lo=Math.min(Fa.lv,Fb.lv),hi=Math.max(Fa.lv,Fb.lv);
+  for(const s in Fa.stc){if(access!==s.startsWith("E"))continue;let ok=true;for(let l=lo;l<=hi;l++)if(!blk[l]||!(s in blk[l].stc))ok=false;if(!ok)continue;
+    const L1=gridPath(Fa,ca,Fa.stc[s]),L2=gridPath(Fb,Fb.stc[s],cb);if(!L1||!L2)continue;const tot=plen(L1,Fa)+(hi-lo)*STAIR+plen(L2,Fb);
+    if(!best||tot<best.tot)best={tot,s,parts:[[Fa,L1],[Fb,L2]]}}
+  return best}
+function inSteps(B,st,legs,start,last){let h=null;
+  B.parts.forEach(([f,L],i)=>{const pts=i===0?[start].concat(L):L;legs.push({map:f.key,pts});
+    if(i===1){const up=f.lv>B.parts[0][0].lv;st.push({t:"Merdivenle "+LVN[f.lv]+" "+(up?"çık.":"in.")+" Şu an: "+f.name+".",map:f.key,pts:[L[0]]})}
+    h=indoorSteps(pts,f,i===1?null:h,st,i===B.parts.length-1?last:null)})}
+const roomLabel=R=>R[0]+(R[1]?" ("+R[1]+")":"");
+// Başlangıç bir oda ise: aynı blokta doğrudan, değilse en uygun kapıdan çıkıp bahçe rotasına bağlan
+function route(s,t){if(!s.startsWith("R:"))return routeFrom(s,t);
+  const [,k0,i0]=s.split(":"),F0=P[k0],R0=F0.rooms[+i0],blk=FL[F0.b],p0=[R0[2],R0[3]];let best=null;
+  if(t.startsWith("R:")){const [,k,ri]=t.split(":"),F=P[k];if(F.b===F0.b){const R=F.rooms[+ri],B=inBlock(F0,R0[4],F,R[4]);if(B)best={tot:B.tot,B,R,F}}}
+  for(const lv in blk){const E=blk[lv];for(const e in E.entc){const B=inBlock(F0,R0[4],E,E.entc[e]);if(!B)continue;
+    const rest=routeFrom(e,t);if(!rest)continue;const tot=B.tot+rest.dist;if(!best||tot<best.tot)best={tot,B,e,E,rest}}}
+  if(!best)return null;
+  const st=[{t:"Şu an "+roomLabel(R0)+" önündesin ("+F0.name+").",map:F0.key,pts:[p0]}],legs=[],start={map:F0.key,x:p0[0],y:p0[1]};
+  if(!best.e){const R=best.R,label=roomLabel(R);inSteps(best.B,st,legs,p0,{x:R[2],y:R[3],label});
+    return{st,legs,dist:best.tot,start,end:{map:best.F.key,x:R[2],y:R[3],label}}}
+  const en=best.E.ent[best.e];inSteps(best.B,st,legs,p0,null);legs[legs.length-1].pts.push([en[0],en[1]]);
+  st.push({t:N[best.e].name.replace(" girişi","")+" kapısından dışarı çık.",map:best.E.key,pts:[[en[0],en[1]]]});
+  return{st:st.concat(best.rest.st.slice(1)),legs:legs.concat(best.rest.legs),dist:best.tot,start,end:best.rest.end}}
 const qrName=id=>(QR.find(q=>q[0]===id)||[0,N[id].name])[1];
 const destName=id=>(CAMPUS_DEST.find(d=>d[0]===id)||[0,N[id].name])[1];
 
 // ---------- ARAYÜZ ----------
 const $=id=>document.getElementById(id),svg=$("svg"),from=$("from"),to=$("to");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-from.innerHTML=QR.map(([id,n])=>`<option value="${id}">${n}</option>`).join("");
+from.innerHTML='<optgroup label="Bahçedeki QR noktaları">'+QR.map(([id,n])=>`<option value="${id}">${n}</option>`).join("")+"</optgroup>";
 let cur={r:null,i:0,map:"campus"},voice=false,showNet=false;
 const mapName=k=>k==="campus"?"Okul bahçesi":P[k].name;
 
@@ -295,9 +321,9 @@ function drawMap(map){
     if(S&&S.map===map&&S.pts.length===1)o+=`<circle cx="${S.pts[0][0]}" cy="${S.pts[0][1]}" r="${22*sc}" fill="none" stroke="#ffd400" stroke-width="${6*sc}"/>`;
     for(const L of r.legs.filter(l=>l.map===map&&!camp)){const a=L.pts[0],b=L.pts[L.pts.length-1];
       o+=`<circle cx="${a[0]}" cy="${a[1]}" r="${8*sc}" fill="#fff" stroke="#e0402a" stroke-width="${4*sc}"/>`;if(!(r.end.map===map))o+=`<circle cx="${b[0]}" cy="${b[1]}" r="${8*sc}" fill="#fff" stroke="#e0402a" stroke-width="${4*sc}"/>`}
-    if(camp)o+=pin(N[from.value].x,N[from.value].y,"Buradasın",false,sc);
+    if(r.start&&r.start.map===map)o+=pin(r.start.x,r.start.y,"Buradasın",false,sc);
     if(r.end.map===map)o+=pin(r.end.x,r.end.y,r.end.label,true,sc)}
-  else if(camp)o+=pin(N[from.value].x,N[from.value].y,"Buradasın",false,sc);
+  else if(camp&&N[from.value])o+=pin(N[from.value].x,N[from.value].y,"Buradasın",false,sc);
   svg.innerHTML=o;
   $("maptitle").textContent=mapName(map);
   const maps=r?[...new Set(r.legs.map(l=>l.map).concat(r.st.map(s=>s.map)))]:["campus"];
@@ -363,8 +389,13 @@ Promise.all([fetch("plans.json").then(r=>r.json()),fetch("rehber.json").then(r=>
   for(const k of order)prepFloor(k,P[k]);
   // okulun verdiği oda adları (rehber.json → yerler) renk tahmininin yerine geçer
   const YER={};for(const [c,ad] of Object.entries(RB.yerler||{}))YER[up(c)]=ad;
-  for(const k of order)for(const r of P[k].rooms)if(YER[up(r[0])])r[1]=YER[up(r[0])];
-  to.innerHTML='<option value="">Hedef seç…</option><optgroup label="Bahçe ve bina girişleri">'+CAMPUS_DEST.map(([id,n])=>`<option value="${id}">${n}</option>`).join("")+"</optgroup>"+
+  // listede olmayan odalarda renkten tahmin edilen tür yazılmaz (yalnızca planda açıkça görünenler kalır)
+  const KEEP=new Set(["Tuvalet","Mescit","Konferans salonu","Yemekhane"]);
+  for(const k of order)for(const r of P[k].rooms)r[1]=YER[up(r[0])]||(KEEP.has(r[1])?r[1]:"");
+  const YL=order.flatMap(k=>P[k].rooms.map((r,i)=>[r,i,k]).filter(([r])=>YER[up(r[0])]||r[0]==="Yemekhane")).sort((a,b)=>(a[0][1]||a[0][0]).localeCompare(b[0][1]||b[0][0],"tr",{numeric:true}));
+  const yOpt=YL.map(([r,i,k])=>`<option value="R:${k}:${i}">${esc(r[1]||r[0])}${r[1]?" · "+esc(r[0]):""}</option>`).join("");
+  from.innerHTML+='<optgroup label="Okul birimleri">'+yOpt+"</optgroup>";
+  to.innerHTML='<option value="">Hedef seç…</option><optgroup label="Okul birimleri">'+yOpt+'</optgroup><optgroup label="Bahçe ve bina girişleri">'+CAMPUS_DEST.map(([id,n])=>`<option value="${id}">${n}</option>`).join("")+"</optgroup>"+
     order.map(k=>`<optgroup label="${esc(P[k].name)}">`+P[k].rooms.map((r,i)=>[r,i]).sort((a,b)=>a[0][0].localeCompare(b[0][0],"tr",{numeric:true}))
       .map(([r,i])=>`<option value="R:${k}:${i}">${esc(r[0])}${r[1]?" · "+esc(r[1]):""}</option>`).join("")+"</optgroup>").join("");
   IDX=order.flatMap(k=>P[k].rooms.map((r,i)=>({kind:"oda",key:r[0],label:r[0]+" · "+P[k].name,t:`R:${k}:${i}`})));
