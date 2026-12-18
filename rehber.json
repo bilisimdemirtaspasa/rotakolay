@@ -5,7 +5,7 @@
       "oda": "A-229"
     },
     {
-      "ad": "Müdür başyardımcısı",
+      "ad": "Müdür baş yardımcısı",
       "oda": "A-032"
     },
     {
@@ -19,6 +19,10 @@
     {
       "ad": "11. sınıf müdür yardımcısı",
       "oda": "A-102"
+    },
+    {
+      "ad": "12. sınıf müdür yardımcısı",
+      "oda": "A-202"
     },
     {
       "ad": "Teknik müdür yardımcısı",
@@ -54,29 +58,29 @@
   "yerler": {
     "D-207": "Bilişim Teknolojileri alan şefi",
     "D-217": "Bilişim öğretmenler odası",
-    "D-106": "Makine alan şefi",
-    "D-121": "Makine öğretmenler odası",
+    "D-106": "Makina alan şefi",
+    "D-121": "Makina öğretmenler odası",
     "B-118": "Matbaa öğretmenler odası",
     "B-108": "Matbaa alan şefi",
     "B-017": "Mobilya öğretmenler odası",
     "B-203": "Tesisat alan şefi",
     "B-215": "Tesisat öğretmenler odası",
     "C-215": "Elektrik-Elektronik öğretmenler odası",
-  "C-216": "Elektrik-Elektronik alan şefi",
+    "C-216": "Elektrik-Elektronik alan şefi",
     "A-301": "Teknik müdür yardımcısı",
     "A-328": "Toplantı odası",
     "A-316": "Kültür sanat atölyesi",
     "A-317": "Bilim atölyesi",
     "A-229": "Müdür",
     "A-201": "9. sınıf müdür yardımcısı",
-    "A-202": "9. sınıf müdür yardımcısı",
+    "A-202": "12. sınıf müdür yardımcısı",
     "A-216": "Memur",
     "A-104": "Öğretmenler odası",
     "A-102": "11. sınıf müdür yardımcısı",
     "A-101": "10. sınıf müdür yardımcısı",
     "A-131": "Rehberlik servisi",
     "A-033": "Koordinatör müdür yardımcısı",
-    "A-032": "Müdür başyardımcısı",
+    "A-032": "Müdür baş yardımcısı",
     "A-019": "Disiplin kurulu",
     "A-018": "Rehber öğretmen",
     "A-017": "Nöbet odası",
