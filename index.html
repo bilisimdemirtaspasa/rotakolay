@@ -390,7 +390,7 @@ Promise.all([fetch("plans.json").then(r=>r.json()),fetch("rehber.json").then(r=>
   // okulun verdiği oda adları (rehber.json → yerler) renk tahmininin yerine geçer
   const YER={};for(const [c,ad] of Object.entries(RB.yerler||{}))YER[up(c)]=ad;
   // listede olmayan odalarda renkten tahmin edilen tür yazılmaz (yalnızca planda açıkça görünenler kalır)
-  const KEEP=new Set(["Tuvalet","Mescit","Konferans salonu","Yemekhane"]);
+  const KEEP=new Set(["Konferans salonu","Yemekhane"]);
   for(const k of order)for(const r of P[k].rooms)r[1]=YER[up(r[0])]||(KEEP.has(r[1])?r[1]:"");
   const YL=order.flatMap(k=>P[k].rooms.map((r,i)=>[r,i,k]).filter(([r])=>YER[up(r[0])]||r[0]==="Yemekhane")).sort((a,b)=>(a[0][1]||a[0][0]).localeCompare(b[0][1]||b[0][0],"tr",{numeric:true}));
   const yOpt=YL.map(([r,i,k])=>`<option value="R:${k}:${i}">${esc(r[1]||r[0])}${r[1]?" · "+esc(r[0]):""}</option>`).join("");
