@@ -357,7 +357,8 @@ const up=x=>String(x||"").trim().toLocaleUpperCase("tr");
 let IDX=[];
 function findRoom(code){const v=up(code);if(!v||!P)return null;for(const k in P){const i=P[k].rooms.findIndex(r=>up(r[0])===v);if(i>=0)return`R:${k}:${i}`}
   if(CAMPUS_DEST.some(d=>d[0]===code))return code;return null}
-function go(t){to.value=t;$("hits").innerHTML="";render();$("steps").scrollIntoView({behavior:"smooth",block:"nearest"})}
+function go(t){if(![...to.options].some(o=>o.value===t)){const [,k,i]=t.split(":"),lab=k?roomLabel(P[k].rooms[+i])+" · "+P[k].name:destName(t);
+  to.insertAdjacentHTML("beforeend",`<option value="${t}">${esc(lab)}</option>`)}to.value=t;$("hits").innerHTML="";render();$("steps").scrollIntoView({behavior:"smooth",block:"nearest"})}
 $("q").addEventListener("change",()=>{const v=up($("q").value);if(!P||!v)return;$("hits").innerHTML="";
   const ex=IDX.filter(x=>up(x.key)===v);const hits=ex.length?ex:IDX.filter(x=>up(x.key).includes(v)&&x.kind!=="oda");
   if(hits.length===1){go(hits[0].t);return}
@@ -397,9 +398,7 @@ Promise.all([fetch("plans.json").then(r=>r.json()),fetch("rehber.json").then(r=>
   const YL=order.flatMap(k=>P[k].rooms.map((r,i)=>[r,i,k]).filter(([r])=>YER[up(r[0])]||r[0]==="Yemekhane")).sort((a,b)=>(a[0][1]||a[0][0]).localeCompare(b[0][1]||b[0][0],"tr",{numeric:true}));
   const yOpt=YL.map(([r,i,k])=>`<option value="R:${k}:${i}">${esc(r[1]||r[0])}${r[1]?" · "+esc(r[0]):""}</option>`).join("");
   from.innerHTML+='<optgroup label="Okul birimleri">'+yOpt+"</optgroup>";
-  to.innerHTML='<option value="">Hedef seç…</option><optgroup label="Okul birimleri">'+yOpt+'</optgroup><optgroup label="Bahçe">'+CAMPUS_DEST.filter(d=>!HIDE.has(d[0])).map(([id,n])=>`<option value="${id}">${n}</option>`).join("")+"</optgroup>"+
-    order.map(k=>`<optgroup label="${esc(P[k].name)}">`+P[k].rooms.map((r,i)=>[r,i]).sort((a,b)=>a[0][0].localeCompare(b[0][0],"tr",{numeric:true}))
-      .map(([r,i])=>`<option value="R:${k}:${i}">${esc(r[0])}${r[1]?" · "+esc(r[1]):""}</option>`).join("")+"</optgroup>").join("");
+  to.innerHTML='<option value="">Hedef seç…</option><optgroup label="Okul birimleri">'+yOpt+'</optgroup><optgroup label="Bahçe">'+CAMPUS_DEST.filter(d=>!HIDE.has(d[0])).map(([id,n])=>`<option value="${id}">${n}</option>`).join("")+"</optgroup>";
   IDX=order.flatMap(k=>P[k].rooms.map((r,i)=>({kind:"oda",key:r[0],label:r[0]+" · "+P[k].name,t:`R:${k}:${i}`})));
   for(const k of order)P[k].rooms.forEach((r,i)=>{if(YER[up(r[0])])IDX.push({kind:"yer",key:r[1],label:r[1]+" · "+r[0]+" · "+P[k].name,t:`R:${k}:${i}`})});
   for(const [sinif,oda] of Object.entries(RB.siniflar||{})){const t=findRoom(oda);if(t)IDX.push({kind:"sinif",key:sinif,label:sinif+" sınıfı · "+oda,t})}
